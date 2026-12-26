@@ -1,0 +1,14 @@
+% The standard TeX Gyre Termes in some Linux bundles lacks Cyrillic.
+% The original setting of the class is used where Times New Roman is available.
+\IfFontExistsTF{Times New Roman}{}{%
+  \setmainfont{LiberationSerif}[
+    Path=fonts/,Extension=.ttf, UprightFont=*-Regular,BoldFont=*-Bold,
+    ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,Ligatures=TeX]
+  \renewfontfamily\cyrillicfont{LiberationSerif}[
+    Path=fonts/,Extension=.ttf, UprightFont=*-Regular,BoldFont=*-Bold,
+    ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,Ligatures=TeX]
+  \renewfontfamily\cyrillicfontsf{LiberationSerif}[
+    Path=fonts/,Extension=.ttf, UprightFont=*-Regular,BoldFont=*-Bold,
+    ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,Ligatures=TeX]
+  \renewfontfamily\cyrillicfonttt{LiberationMono-Regular.ttf}[Path=fonts/]
+}
