@@ -1,4 +1,4 @@
-# Влияние проверки симметричных пар пикселей на качество бинаризации документов с тенью
+# Влияние проверки симметричных пар пикселей на качество бинаризации документов при разной ширине полутени
 
 Е. Д. Сергеев, кафедра инженерной кибернетики НИТУ «МИСИС».
 
@@ -11,7 +11,7 @@
     xelatex -no-shell-escape -halt-on-error article.tex
     xelatex -no-shell-escape -halt-on-error article.tex
 
-Файл misisarticle.cls совпадает с [шаблоном МИСИС](https://github.com/sadekovlar/misis-article-latex) версии 1.1. Для арабской нумерации таблиц в рукописи переопределён только счётчик отображения. При отсутствии Times New Roman подключается Liberation Serif из fonts. Для сборки на другой машине с Times New Roman могут немного измениться переносы и границы страниц. Лицензии шаблона и шрифтов приложены отдельно. Векторные иллюстрации уже собраны в каталоге figures. В них сохранены растровые фрагменты сканов и бинарные маски.
+Файл misisarticle.cls совпадает с [шаблоном МИСИС](https://github.com/sadekovlar/misis-article-latex) версии 1.1. При отсутствии Times New Roman подключается Liberation Serif из fonts. Для сборки на другой машине с Times New Roman могут немного измениться переносы и границы страниц. Лицензии шаблона и шрифтов приложены отдельно. Векторные иллюстрации уже собраны в каталоге figures. В них сохранены растровые фрагменты сканов и бинарные маски.
 
 ## Проверка без загрузки сканов
 
@@ -78,12 +78,12 @@
 |---|---|
 | Параметры | development.csv, development_pages.csv, development_means.csv, tuning.csv |
 | До и после наложения тени | pages.csv, test.csv, test_pages.csv |
-| Таблица 1 | synthetic.csv, synthetic_means.csv |
-| Таблицы 2 и 4 | test_means.csv |
-| Таблица 3 и рисунок 3 | paired.csv, effects.csv |
+| Таблица I | synthetic.csv, synthetic_means.csv |
+| Таблицы II и IV | test_means.csv |
+| Таблица III и рисунок 3 | paired.csv, effects.csv |
 | Примеры удаления текста на рисунках 2 и 4 | deletions.csv, test.csv |
-| Таблица 5 | oblique.csv, oblique_pages.csv, oblique_summary.csv |
-| Таблица 6 и проверка порогов | external.csv, external_pages.csv, external_summary.csv |
+| Таблица V | oblique.csv, oblique_pages.csv, oblique_summary.csv |
+| Таблица VI и проверка порогов | external.csv, external_pages.csv, external_summary.csv |
 
 ## Источники изображений
 
