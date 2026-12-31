@@ -1,4 +1,5 @@
 """Public DIBCO releases. Download once, verify content and convert to grayscale."""
+
 import argparse
 import csv
 import hashlib
@@ -12,9 +13,17 @@ import numpy as np
 from PIL import Image
 
 SOURCE = {
-    16: ("https://vc.ee.duth.gr/h-dibco2016/benchmark/", "DIBCO2016_dataset-original.zip", "DIBCO2016_dataset-GT.zip"),
+    16: (
+        "https://vc.ee.duth.gr/h-dibco2016/benchmark/",
+        "DIBCO2016_dataset-original.zip",
+        "DIBCO2016_dataset-GT.zip",
+    ),
     17: ("https://vc.ee.duth.gr/dibco2017/benchmark/", "DIBCO2017_Dataset.7z", "DIBCO2017_GT.7z"),
-    18: ("https://vc.ee.duth.gr/h-dibco2018/benchmark/", "dibco2018_Dataset.zip", "dibco2018-GT.zip"),
+    18: (
+        "https://vc.ee.duth.gr/h-dibco2018/benchmark/",
+        "dibco2018_Dataset.zip",
+        "dibco2018-GT.zip",
+    ),
 }
 N = {16: 10, 17: 20, 18: 10}
 SHA256 = {
@@ -30,13 +39,13 @@ SHA256 = {
 def archive(folder, yr, gt, offline):
     root, orig, masks = SOURCE[yr]
     filename = masks if gt else orig
-    local = ('truth' if gt else 'test') + str(yr) + Path(filename).suffix
+    local = ("truth" if gt else "test") + str(yr) + Path(filename).suffix
     where = folder / local
     if not where.exists():
         if offline:
             raise FileNotFoundError(where)
-        print('Downloading', root+filename, flush=True)
-        with urllib.request.urlopen(root+filename, timeout=100) as src:
+        print("Downloading", root + filename, flush=True)
+        with urllib.request.urlopen(root + filename, timeout=100) as src:
             data = src.read()
         if hashlib.sha256(data).hexdigest() != SHA256[local]:
             raise ValueError("File changed: " + filename)
@@ -49,12 +58,13 @@ def archive(folder, yr, gt, offline):
 def bitmaps(src):
     if src.suffix == ".7z":
         import py7zr
+
         with tempfile.TemporaryDirectory() as temp:
-            with py7zr.SevenZipFile(src, mode='r') as f:
+            with py7zr.SevenZipFile(src, mode="r") as f:
                 f.extractall(path=temp)
-            return {p.name:p.read_bytes() for p in Path(temp).rglob("*.bmp")}
+            return {p.name: p.read_bytes() for p in Path(temp).rglob("*.bmp")}
     with zipfile.ZipFile(src) as z:
-        return {Path(p).name:z.read(p) for p in z.namelist() if p.endswith('.bmp')}
+        return {Path(p).name: z.read(p) for p in z.namelist() if p.endswith(".bmp")}
 
 
 def prepare(root, offline=False):
@@ -64,25 +74,33 @@ def prepare(root, offline=False):
         originals = bitmaps(archive(root, yr, False, offline))
         truth = bitmaps(archive(root, yr, True, offline))
         assert len(originals) == len(truth) == n
-        for i in range(1, n+1):
-            a = np.array(Image.open(io.BytesIO(originals[f"{i}.bmp"])).convert('L'))
-            y = np.array(Image.open(io.BytesIO(truth[f"{i}_gt.bmp"])).convert('L'))
-            assert a.shape == y.shape and np.all((y==0)|(y==255))
+        for i in range(1, n + 1):
+            a = np.array(Image.open(io.BytesIO(originals[f"{i}.bmp"])).convert("L"))
+            y = np.array(Image.open(io.BytesIO(truth[f"{i}_gt.bmp"])).convert("L"))
+            assert a.shape == y.shape and np.all((y == 0) | (y == 255))
             tag = f"{yr}-{i:02d}"
-            assert (0 < (y==0).mean() < .5)
-            np.savez(root/(tag+'.npz'), gray=a, text=y==0)
-            rows.append((tag, a.shape[1], a.shape[0], int((y==0).sum()),
-                         hashlib.sha256(a.tobytes()).hexdigest(), hashlib.sha256(y.tobytes()).hexdigest()))
-    with (root/'pages.csv').open('w',encoding='utf-8',newline='') as f:
+            assert 0 < (y == 0).mean() < 0.5
+            np.savez(root / (tag + ".npz"), gray=a, text=y == 0)
+            rows.append(
+                (
+                    tag,
+                    a.shape[1],
+                    a.shape[0],
+                    int((y == 0).sum()),
+                    hashlib.sha256(a.tobytes()).hexdigest(),
+                    hashlib.sha256(y.tobytes()).hexdigest(),
+                )
+            )
+    with (root / "pages.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f)
-        w.writerow(['page','width','height','text_pixels','gray_sha256','mask_sha256'])
+        w.writerow(["page", "width", "height", "text_pixels", "gray_sha256", "mask_sha256"])
         w.writerows(rows)
-    print("Verified",len(rows),"scans and masks.")
+    print("Verified", len(rows), "scans and masks.")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument('--cache',type=Path,default=Path('cache'))
-    parser.add_argument('--offline',action='store_true')
+    parser.add_argument("--cache", type=Path, default=Path("cache"))
+    parser.add_argument("--offline", action="store_true")
     args = parser.parse_args()
     prepare(args.cache, args.offline)

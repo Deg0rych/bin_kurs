@@ -1,0 +1,4 @@
+original_split,original,excluded_split,excluded,mae
+validation,16,validation,38,0.022916666666666665
+validation,27,validation,44,0.0013020833333333333
+test,38,validation,59,0.007552083333333333
